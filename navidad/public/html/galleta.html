@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Galleta de Jengibre</title>
+</head>
+<body>
+
+<canvas id="myCanvas"></canvas>
+
+<!-- IMPORTMAP -->
+<script type="importmap">
+{
+    "imports":{
+        "three": "./js/three.module.js",
+        "three/OrbitControls": "./js/OrbitControls.js"
+    }
+}
+</script>
+
+<script type="module">
+
+// LIBRERÍAS
+import * as THREE from 'three';
+import { OrbitControls } from 'three/OrbitControls';
+
+// RENDERER
+var renderer = new THREE.WebGLRenderer({
+    canvas: document.getElementById('myCanvas'),
+    antialias: true
+});
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x000000);
+
+// ESCENA
+var scene = new THREE.Scene();
+
+// CÁMARA
+var camera = new THREE.PerspectiveCamera(
+    75,
+    window.innerWidth / window.innerHeight,
+    1,
+    2000
+);
+scene.add(camera);
+camera.position.set(0, 40, 120);
+
+// FONDO
+var loader = new THREE.TextureLoader();
+var bgTexture = loader.load('./assets/text2.jpg');
+scene.background = bgTexture;
+
+// LUCES AMBIENTE (base)
+var ambient = new THREE.AmbientLight(0xffffff, 0.4);
+scene.add(ambient);
+
+// CONTROLES
+var controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+
+// PLANO (suelo)
+var geometryPlano = new THREE.BoxGeometry(400, 0.5, 250);
+var texture1 = new THREE.TextureLoader().load("./assets/text1.jpg");
+var materialPlano = new THREE.MeshLambertMaterial({
+    map: texture1,
+    side: THREE.DoubleSide
+});
+var plano = new THREE.Mesh(geometryPlano, materialPlano);
+scene.add(plano);
+plano.position.set(0, -10, 0);
+
+// ===============================
+// GALLETA DE JENGIBRE
+// ===============================
+
+// Materiales
+var materialGalleta = new THREE.MeshLambertMaterial({ color: 0xC57A2A }); // marrón galleta
+var materialGlaze  = new THREE.MeshLambertMaterial({ color: 0xF5D6A5 }); // delineado crema
+var materialGomaR = new THREE.MeshLambertMaterial({ color: 0xFF3366 }); // gomita roja
+var materialGomaG = new THREE.MeshLambertMaterial({ color: 0x33FF77 }); // gomita verde
+var materialGomaB = new THREE.MeshLambertMaterial({ color: 0x3366FF }); // gomita azul
+var materialGomaY = new THREE.MeshLambertMaterial({ color: 0xFFFF66 }); // gomita amarilla
+
+// Cuerpo principal (disco)
+var geoCuerpo = new THREE.CylinderGeometry(25, 25, 3, 64);
+var cuerpo = new THREE.Mesh(geoCuerpo, materialGalleta);
+scene.add(cuerpo);
+cuerpo.position.set(0, 15, 0);
+cuerpo.rotation.x = 1.57;
+
+// Borde de crema (ligero)
+var geoBorde = new THREE.TorusGeometry(26, 1.4, 16, 100);
+var borde = new THREE.Mesh(geoBorde, materialGlaze);
+scene.add(borde);
+borde.rotation.x = 0;
+borde.position.set(0, 15.5, 0);
+
+// OJOS (dos pequeñas cilindros en relieve)
+var geoOjo = new THREE.CylinderGeometry(1.5, 1.5, 1, 16);
+var ojo1 = new THREE.Mesh(geoOjo, materialGlaze);
+var ojo2 = new THREE.Mesh(geoOjo, materialGlaze);
+scene.add(ojo1);
+scene.add(ojo2);
+ojo1.rotation.x = 1.57;
+ojo2.rotation.x = 1.57;
+ojo1.position.set(8, 20.2, 2);
+ojo2.position.set(-8, 20.2, 2);
+
+// BOCA (pequeño torus)
+var geoBoca = new THREE.TorusGeometry(6, 0.8, 8, 50, Math.PI);
+var boca = new THREE.Mesh(geoBoca, materialGlaze);
+scene.add(boca);
+boca.rotation.x = 3.14;
+boca.position.set(0, 1.2, 2);
+
+// ===============================
+// BOTONES DE GOMITA + POINTLIGHTS (prenden)
+// ===============================
+
+// Materiales gomitas ya creados arriba
+// Gomita 1 (roja)
+var geoGoma = new THREE.SphereGeometry(2.2, 16, 12);
+var goma1 = new THREE.Mesh(geoGoma, materialGomaR);
+scene.add(goma1);
+goma1.position.set(0, 8, 0);
+// PointLight roja (prendida)
+var lightGoma1 = new THREE.PointLight(0xFF3366, 0.9, 40, 2);
+lightGoma1.position.copy(goma1.position);
+scene.add(lightGoma1);
+
+// Gomita 2 (verde)
+var goma2 = new THREE.Mesh(geoGoma, materialGomaG);
+scene.add(goma2);
+goma2.position.set(-6, 16, 2);
+var lightGoma2 = new THREE.PointLight(0x33FF77, 0.8, 40, 2);
+lightGoma2.position.copy(goma2.position);
+scene.add(lightGoma2);
+
+// Gomita 3 (azul)
+var goma3 = new THREE.Mesh(geoGoma, materialGomaB);
+scene.add(goma3);
+goma3.position.set(6, 16, 2);
+var lightGoma3 = new THREE.PointLight(0x3366FF, 0.8, 40, 2);
+lightGoma3.position.copy(goma3.position);
+scene.add(lightGoma3);
+
+// Gomita 4 (amarilla)
+var goma4 = new THREE.Mesh(geoGoma, materialGomaY);
+scene.add(goma4);
+goma4.position.set(0, 1.6, 6);
+var lightGoma4 = new THREE.PointLight(0xFFFF66, 0.7, 40, 2);
+lightGoma4.position.copy(goma4.position);
+scene.add(lightGoma4);
+
+
+// ===============================
+// RENDER
+// ===============================
+requestAnimationFrame(render);
+function render(){
+    controls.update();
+    renderer.render(scene, camera);
+    requestAnimationFrame(render);
+}
+
+</script>
+</body>
+</html>

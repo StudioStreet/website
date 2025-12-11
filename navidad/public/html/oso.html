@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Oso básico</title>
+  <style>
+    body { margin: 0; overflow: hidden; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+
+<canvas id="myCanvas"></canvas>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./js/three.module.js",
+    "three/OrbitControls": "./js/OrbitControls.js"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/OrbitControls';
+
+// RENDERER
+var renderer = new THREE.WebGLRenderer({
+  canvas: document.getElementById('myCanvas'),
+  antialias: true
+});
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0xC7C69B);
+
+// ESCENA
+var scene = new THREE.Scene();
+
+// CÁMARA
+var camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 2000);
+camera.position.set(0, 30, 80);
+scene.add(camera);
+
+// LUCES (mínimas)
+var ambient = new THREE.AmbientLight(0xffffff, 0.6);
+scene.add(ambient);
+
+var light = new THREE.PointLight(0xffffff, 0.6, 200);
+light.position.set(50, 80, 50);
+scene.add(light);
+
+// CONTROLES
+var controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+
+// MATERIALES
+var matOso = new THREE.MeshLambertMaterial({ color: 0xFFFFFF }); // blanco
+var matNariz = new THREE.MeshLambertMaterial({ color: 0x222222 }); // negro
+var matOjo  = new THREE.MeshLambertMaterial({ color: 0x000000 }); // negro
+
+// GRUPO OSO
+var oso = new THREE.Group();
+
+// CUERPO
+var cuerpoGeo = new THREE.SphereGeometry(12, 32, 32);
+var cuerpo = new THREE.Mesh(cuerpoGeo, matOso);
+cuerpo.position.set(0, 12, 0);
+oso.add(cuerpo);
+
+// CABEZA
+var cabezaGeo = new THREE.SphereGeometry(8, 32, 32);
+var cabeza = new THREE.Mesh(cabezaGeo, matOso);
+cabeza.position.set(0, 28, 2);
+oso.add(cabeza);
+
+// OREJAS
+var orejaGeo = new THREE.SphereGeometry(2.6, 16, 16);
+var oreja1 = new THREE.Mesh(orejaGeo, matOso);
+oreja1.position.set(-5, 34.5, 0);
+oso.add(oreja1);
+
+var oreja2 = new THREE.Mesh(orejaGeo, matOso);
+oreja2.position.set(5, 34.5, 0);
+oso.add(oreja2);
+
+// OJOS (pequeños)
+var ojoGeo = new THREE.SphereGeometry(0.9, 12, 12);
+var ojo1 = new THREE.Mesh(ojoGeo, matOjo);
+ojo1.position.set(-2.3, 28.8, 10);
+oso.add(ojo1);
+
+var ojo2 = new THREE.Mesh(ojoGeo, matOjo);
+ojo2.position.set(2.3, 28.8, 10);
+oso.add(ojo2);
+
+// NARIZ / SNOUT
+var narizGeo = new THREE.SphereGeometry(2.2, 16, 16);
+var nariz = new THREE.Mesh(narizGeo, matNariz);
+nariz.position.set(0, 26.5, 10);
+oso.add(nariz);
+
+// BRAZOS
+var brazoGeo = new THREE.CylinderGeometry(2.2, 2.2, 8, 16);
+var brazoL = new THREE.Mesh(brazoGeo, matOso);
+brazoL.rotation.z = 1.0; // número fijo en radianes
+brazoL.position.set(-10, 18, 0);
+oso.add(brazoL);
+
+var brazoR = new THREE.Mesh(brazoGeo, matOso);
+brazoR.rotation.z = -1.0;
+brazoR.position.set(10, 18, 0);
+oso.add(brazoR);
+
+// PIERNAS
+var piernaGeo = new THREE.CylinderGeometry(3, 3, 10, 16);
+var piernaL = new THREE.Mesh(piernaGeo, matOso);
+piernaL.position.set(-6, 4, 0);
+oso.add(piernaL);
+
+var piernaR = new THREE.Mesh(piernaGeo, matOso);
+piernaR.position.set(6, 4, 0);
+oso.add(piernaR);
+
+
+var barrigaGeo = new THREE.SphereGeometry(6.5, 24, 24);
+var barriga = new THREE.Mesh(barrigaGeo, new THREE.MeshLambertMaterial({ color: 0xF7F7F7 }));
+barriga.position.set(0, 12, 7);
+oso.add(barriga);
+
+// POSICIONAR Y AÑADIR
+oso.position.set(0, 0, 0);
+scene.add(oso);
+
+
+// ANIMACIÓN
+function render() {
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(render);
+}
+render();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Puente</title>
+</head>
+<body>
+
+<canvas id="myCanvas"></canvas>
+
+<!-- IMPORTMAP -->
+<script type="importmap"> 
+{
+    "imports":{
+        "three": "./js/three.module.js",
+        "three/OrbitControls": "./js/OrbitControls.js"
+    }
+}
+</script>
+
+<script type="module"> 
+
+// LIBRERÍAS
+import * as THREE from 'three'; 
+import { OrbitControls } from 'three/OrbitControls';
+
+// RENDERER
+var renderer = new THREE.WebGLRenderer({
+    canvas: document.getElementById('myCanvas'),
+    antialias: true
+});
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x000000);
+
+// ESCENA
+var scene = new THREE.Scene();
+
+// CÁMARA
+var camera = new THREE.PerspectiveCamera(
+    75,
+    window.innerWidth / window.innerHeight,
+    1,
+    2000
+);
+scene.add(camera);
+camera.position.set(0, 60, 300);
+
+// FONDO
+var loader = new THREE.TextureLoader();
+var bgTexture = loader.load('./assets/text2.jpg');
+scene.background = bgTexture;
+
+// LUCES
+var light1 = new THREE.AmbientLight(0xffffff, 0.8);
+scene.add(light1);
+
+var light2 = new THREE.AmbientLight(0xffffff, 0.6);
+scene.add(light2);
+
+// CONTROLES
+var controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+
+// PLANO
+var geometryPlano = new THREE.BoxGeometry(500, 0.5, 500);
+var texturePlano = new THREE.TextureLoader().load("./assets/text1.jpg");
+var materialPlano = new THREE.MeshLambertMaterial({
+    map: texturePlano,
+    side: THREE.DoubleSide
+});
+var plano = new THREE.Mesh(geometryPlano, materialPlano);
+scene.add(plano);
+plano.position.set(0, -10, 0);
+
+// ===============================
+// PUENTE
+// ===============================
+
+// MATERIAL
+var materialPuente = new THREE.MeshLambertMaterial({ color: 0x8B4513 });
+
+// BASE
+var geometryTablon = new THREE.BoxGeometry(350, 5, 40); 
+var puenteBase = new THREE.Mesh(geometryTablon, materialPuente);
+scene.add(puenteBase);
+
+puenteBase.position.set(150, 25, -50);
+puenteBase.rotation.y = -0.3;
+
+// ===============================
+// BARANDALES
+// ===============================
+var geometryBarandal = new THREE.BoxGeometry(350, 4, 5);
+
+// barandal izquierdo
+var barandal1 = new THREE.Mesh(geometryBarandal, materialPuente);
+scene.add(barandal1);
+barandal1.position.set(150, 45, -70);
+barandal1.rotation.y = -0.3;
+
+// barandal derecho
+var barandal2 = new THREE.Mesh(geometryBarandal, materialPuente);
+scene.add(barandal2);
+barandal2.position.set(150, 45, -30);
+barandal2.rotation.y = -0.3;
+
+// RENDER
+requestAnimationFrame(render);
+function render(){
+    controls.update();
+    renderer.render(scene, camera);
+    requestAnimationFrame(render);
+}
+
+</script>
+
+</body>
+</html>

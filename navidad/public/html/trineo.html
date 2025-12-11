@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title> Trineo</title>
+</head>
+<body>
+
+<canvas id="myCanvas">
+</canvas>
+
+<!-- IMPORTMAP -->
+<script type="importmap"> 
+{
+    "imports":{
+        "three": "./js/three.module.js",
+        "three/OrbitControls": "./js/OrbitControls.js" 
+    }
+}
+</script>
+
+<script type="module"> 
+
+// LIBRERÍAS
+import * as THREE from 'three'; 
+import {OrbitControls} from 'three/OrbitControls';
+
+// RENDERER
+var renderer = new THREE.WebGLRenderer({
+    canvas: document.getElementById('myCanvas'),
+    antialias: true
+});
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x000000);
+
+// ESCENA
+var scene = new THREE.Scene();
+
+// CÁMARA
+var camera = new THREE.PerspectiveCamera(
+    75,
+    window.innerWidth / window.innerHeight,
+    1,
+    2000
+);
+scene.add(camera);
+camera.position.set(0,20,200);
+
+// FONDO
+var loader = new THREE.TextureLoader();
+var bgTexture = loader.load('./assets/text2.jpg');
+scene.background = bgTexture;
+
+// LUCES
+var light1 = new THREE.AmbientLight(0xffffff, 0.8);
+light1.position.set(50,50,50);
+scene.add(light1);
+
+var light2 = new THREE.AmbientLight(0xffffff, 0.6);
+scene.add(light2);
+
+// CONTROLES
+var controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+
+// PLANO
+var geometryPlano = new THREE.BoxGeometry(400,0.5,450);
+var texture1 = new THREE.TextureLoader().load("./assets/text1.jpg");
+var materialPlano = new THREE.MeshLambertMaterial({
+    map: texture1,
+    side: THREE.DoubleSide
+});
+var plano = new THREE.Mesh(geometryPlano, materialPlano);
+scene.add(plano);
+plano.position.set(0,-10,0);
+
+// ===============================
+// TRINEO NAVIDEÑO
+// ===============================
+
+// MATERIALES
+var materialRojo   = new THREE.MeshLambertMaterial({ color: 0xB22222 });
+var materialCafe   = new THREE.MeshLambertMaterial({ color: 0x8B4513 });
+var materialMetal  = new THREE.MeshLambertMaterial({ color: 0xCCCCCC });
+
+// BASE
+var geoBase = new THREE.BoxGeometry(60,5,25);
+var base = new THREE.Mesh(geoBase, materialRojo);
+scene.add(base);
+base.position.set(0,5,80);
+
+// RESPALDO
+var geoRespaldo = new THREE.BoxGeometry(5,20,25);
+var respaldo = new THREE.Mesh(geoRespaldo, materialRojo);
+scene.add(respaldo);
+respaldo.position.set(-27,16,80);
+
+// ASIENTO
+var geoAsiento = new THREE.BoxGeometry(40,5,25);
+var asiento = new THREE.Mesh(geoAsiento, materialRojo);
+scene.add(asiento);
+asiento.position.set(5,10,80);
+
+// PATÍN IZQ
+var geoPatin = new THREE.CylinderGeometry(1.5,1.5,70,16);
+var patin1 = new THREE.Mesh(geoPatin, materialMetal);
+scene.add(patin1);
+patin1.rotation.z = Math.PI / 2;
+patin1.position.set(0,0,67);
+
+// PATÍN DER
+var patin2 = new THREE.Mesh(geoPatin, materialMetal);
+scene.add(patin2);
+patin2.rotation.z = Math.PI / 2;
+patin2.position.set(0,0,93);
+
+// CURVA DELANTERA IZQ
+var geoCurva = new THREE.TorusGeometry(10,1.5,16,100,Math.PI);
+var curva1 = new THREE.Mesh(geoCurva, materialMetal);
+scene.add(curva1);
+curva1.rotation.y = Math.PI / 2;
+curva1.position.set(35,2,67);
+
+// CURVA DELANTERA DER
+var curva2 = new THREE.Mesh(geoCurva, materialMetal);
+scene.add(curva2);
+curva2.rotation.y = Math.PI / 2;
+curva2.position.set(35,2,93);
+
+// BARANDA IZQ
+var geoBarra = new THREE.CylinderGeometry(1,1,45,12);
+var barra1 = new THREE.Mesh(geoBarra, materialCafe);
+scene.add(barra1);
+barra1.rotation.z = Math.PI / 2;
+barra1.position.set(10,15,67);
+
+// BARANDA DER
+var barra2 = new THREE.Mesh(geoBarra, materialCafe);
+scene.add(barra2);
+barra2.rotation.z = Math.PI / 2;
+barra2.position.set(10,15,93);
+
+// ===============================
+// REGALOS SOBRE EL TRINEO 🎁
+// ===============================
+
+// MATERIAL REGALOS
+var materialRegalo1 = new THREE.MeshLambertMaterial({ color: 0xFF0000 });
+var materialRegalo2 = new THREE.MeshLambertMaterial({ color: 0x00FF00 });
+var materialRegalo3 = new THREE.MeshLambertMaterial({ color: 0x0000FF });
+var materialRegalo4 = new THREE.MeshLambertMaterial({ color: 0xFFFF00 });
+
+// REGALO 1
+var geoRegalo1 = new THREE.BoxGeometry(12,10,10);
+var regalo1 = new THREE.Mesh(geoRegalo1, materialRegalo1);
+scene.add(regalo1);
+regalo1.position.set(5,18,80);
+
+// REGALO 2
+var geoRegalo2 = new THREE.BoxGeometry(10,8,8);
+var regalo2 = new THREE.Mesh(geoRegalo2, materialRegalo2);
+scene.add(regalo2);
+regalo2.position.set(-5,15,70);
+
+// REGALO 3
+var geoRegalo3 = new THREE.BoxGeometry(8,6,6);
+var regalo3 = new THREE.Mesh(geoRegalo3, materialRegalo3);
+scene.add(regalo3);
+regalo3.position.set(0,14,90);
+
+// REGALO 4
+var geoRegalo4 = new THREE.BoxGeometry(6,6,6);
+var regalo4 = new THREE.Mesh(geoRegalo4, materialRegalo4);
+scene.add(regalo4);
+regalo4.position.set(12,16,75);
+
+// RENDER
+requestAnimationFrame(render);
+function render(){
+
+    controls.update();
+    renderer.render(scene, camera);
+    requestAnimationFrame(render);
+
+}
+
+</script>
+</body>
+</html>

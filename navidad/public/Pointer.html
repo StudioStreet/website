@@ -1,0 +1,779 @@
+<!DOCTYPE html>  
+<html lang="en">
+<head>
+    <title>Pointer</title>
+    <style>
+        body{
+            margin: 0;
+            overflow: hidden;
+        }
+        #boton {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-size: 40px;
+            cursor: pointer;
+        }
+        #activ {
+            color: rgba(9, 245, 9, 0.87);
+        }
+    </style>
+</head>
+<body>
+   <div id="boton">
+    Para comenzar da clic en + para iniciar y encuentrar a santa <p id="activ"> ()</p>Mira al rededor usando el mouse, pulsa Esc para parar
+</div>
+<canvas id="myCanvas">
+    <!--El elemento HTML canvas se puede utilizar para dibujar gráficos a través de
+        secuencias de comandos (por lo general JavaScript ).-->
+ </canvas>
+<!-- Aquí va todo el código de three.js -->
+ <script src="./font/03.js"></script>
+<!-- script type="importmap" importa las librerías necesarias para three.js-->
+<script type="importmap">
+   {
+    "imports": {
+        "three": "./js/three.module.js",
+        "three/PointerLockControls": "./js/PointerLockControls.js",
+        "three/interactive": "./js/three.interactive.js"
+    }
+}
+</script>
+<script type="module">
+//🗃️🗃️ Mandar llamar a la librería
+    import * as THREE from 'three';
+    import {RoundedBoxGeometry} from "./js/RoundedBoxGeometry.js"
+ import { InteractionManager } from 'three/interactive';
+import { TWEEN } from './js/tween.module.min.js';
+import { PointerLockControls } from 'three/PointerLockControls';
+ //OBJETOS========== IMPORTADOS
+
+import Obj03 from './objetos/regalo.js';
+import ObjBaston from './objetos/baston.js';
+import ObjCasa from './objetos/casa.js';
+import ObjArbol from './objetos/arbolNavidad.js';
+import ObjTrineoConRegalos from './objetos/trineo.js';
+import ObjPuente from './objetos/puente.js';
+import ObjGalleta from './objetos/galleta.js';
+import ObjEdificio from './objetos/edificio.js';
+import ObjOso from './objetos/oso.js';
+import Obj011 from './objetos/casa2.js';
+import Obj10 from './objetos/regalos.js';
+import Obj06 from './objetos/santa.js';
+import Obj08 from './objetos/valla.js';
+import Obj12 from './objetos/venado.js';
+
+//🕹️🕹️ Renderer - Realiza una conexión entre el código y el canvas
+    var renderer = new THREE.WebGLRenderer({
+    canvas: document.getElementById('myCanvas'), antialias: true,
+    });
+    renderer.setPixelRatio(window.devicePixelRatio);  
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0xC7C69B);
+    renderer.shadowMap.enabled = true;
+ 
+// 🎬 Creando nueva escena - Es el espacio donde se colocan los objetos
+    var scene = new THREE.Scene();
+ 
+//🎥🎥 Agregar una cámara de perspectiva
+   // Cámara
+var camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, .1, 1000);
+camera.position.set(0, 10, 0);
+    // Interaction Manager
+var interactionManager = new InteractionManager(renderer, camera, renderer.domElement);
+
+    //boton
+var boton = document.getElementById('boton');
+ // PointerLock
+var controls = new PointerLockControls(camera, renderer.domElement);
+document.getElementById('activ').onclick = () => { controls.lock(); };
+controls.addEventListener('lock', function () { boton.style.display = 'none'; });
+controls.addEventListener('unlock', function () { boton.style.display = ''; });
+
+    ///LUCES
+    var light1= new THREE.DirectionalLight(0xFFFFFF,1);
+    light1.position.set(0,20,50);
+    scene.add(light1);
+ 
+    var gridHelper = new THREE.GridHelper(200,200);
+    //scene.add(gridHelper);
+ 
+    var polarGridHelper = new THREE.PolarGridHelper(20,16,20,64);
+    //scene.add(polarGridHelper);
+ 
+    var axesHelper = new THREE.AxesHelper(500);
+    //scene.add(axesHelper);
+ 
+///codigo para realizar objetos
+    var loader = new THREE.TextureLoader();
+    var bgTexture = loader.load('./assets/text1.jpg');
+    scene.background = bgTexture;
+ // base
+    var geometry10= new THREE.BoxGeometry(200,1,200);
+    var texture = new THREE.TextureLoader().load("./assets/tex2.jpg");
+    var material10= new THREE.MeshLambertMaterial({ map:texture });
+    var mesh10= new THREE.Mesh(geometry10,material10);
+    scene.add(mesh10);
+    mesh10.position.set(0,0,0);
+  geometry10.receiveShadow = true;
+//puente1
+ var puente = new ObjPuente({x:170, y:0, z:-50});
+   scene.add(puente);
+   puente.scale.set(0.5,0.5,0.5);
+  puente.rotation.set(0,0,0);
+  puente.castShadow = true;
+    // base2 
+    var geometry11= new THREE.BoxGeometry(200,1,200);
+    var texture = new THREE.TextureLoader().load("./assets/text3.jpg");
+    var material11= new THREE.MeshLambertMaterial({ map:texture });
+    var mesh11= new THREE.Mesh(geometry11,material11);
+    scene.add(mesh11);
+    mesh11.position.set(350,0,-100);
+  
+  //arbol
+ var arbol = new ObjArbol({x:0, y:1, z:0});
+   scene.add(arbol);
+   arbol.scale.set(1,1,1);
+  arbol.rotation.set(0,0,0);
+  arbol.castShadow = true;
+  
+  //REGALOS======
+ var regalos = new Obj10({x:0, y:5, z:-20});
+   scene.add(regalos);
+   regalos.scale.set(0.5,0.5,0.5);
+  regalos.rotation.set(0,0,0);
+  regalos.castShadow = true;
+  
+// Muñeco de nieve 
+var cuerpoGeo = new THREE.SphereGeometry(6, 32, 32);
+var nieveMat = new THREE.MeshLambertMaterial({ color: 0xFFFFFF });
+var cuerpoMesh = new THREE.Mesh(cuerpoGeo, nieveMat);
+cuerpoMesh.position.set(60, 6, 0);
+cuerpoMesh.castShadow = true;
+//scene.add(cuerpoMesh);
+
+// Torso
+var torsoGeo = new THREE.SphereGeometry(4, 32, 32);
+var torsoMesh = new THREE.Mesh(torsoGeo, nieveMat);
+torsoMesh.position.set(60, 14, 0);
+torsoMesh.castShadow = true;
+//scene.add(torsoMesh);
+
+// Cabeza
+var cabezaGeo = new THREE.SphereGeometry(2.5, 32, 32);
+var cabezaMesh = new THREE.Mesh(cabezaGeo, nieveMat);
+cabezaMesh.position.set(60, 20, 0);
+cabezaMesh.castShadow = true;
+//scene.add(cabezaMesh);
+
+// Sombrero
+var baseSombreroGeo = new THREE.CylinderGeometry(3, 3, 0.8, 16);
+var alaSombreroMat = new THREE.MeshLambertMaterial({ color: 0x000000 });
+var baseSombreroMesh = new THREE.Mesh(baseSombreroGeo, alaSombreroMat);
+baseSombreroMesh.position.set(60, 22, 0);
+//scene.add(baseSombreroMesh);
+
+var copaSombreroGeo = new THREE.CylinderGeometry(1.8, 1.8, 3, 16);
+var copaSombreroMesh = new THREE.Mesh(copaSombreroGeo, alaSombreroMat);
+copaSombreroMesh.position.set(60, 23.9, 0);
+//scene.add(copaSombreroMesh);
+
+// Nariz (cono)
+var narizGeo = new THREE.ConeGeometry(0.5, 2, 16);
+var narizMat = new THREE.MeshLambertMaterial({ color: 0xFFA500 });
+var narizMesh = new THREE.Mesh(narizGeo, narizMat);
+narizMesh.rotation.x = 3.14 / 2;
+narizMesh.position.set(60, 20, 2.5);
+//scene.add(narizMesh);
+
+// Grupo del muñeco completo
+var muneco = new THREE.Group();
+muneco.add(cuerpoMesh, torsoMesh, cabezaMesh, baseSombreroMesh, copaSombreroMesh, narizMesh);
+muneco.position.set(-400,0,50);
+muneco.scale.set(1, 1, 1 );
+scene.add(muneco);
+
+// Muñeco de nieve 2
+var cuerpoGeo2 = new THREE.SphereGeometry(6, 32, 32);
+var nieveMat2 = new THREE.MeshLambertMaterial({ color: 0xFFFFFF });
+var cuerpoMesh2 = new THREE.Mesh(cuerpoGeo2, nieveMat2);
+cuerpoMesh2.position.set(60, 6, 0);
+cuerpoMesh2.castShadow = true;
+//scene.add(cuerpoMesh2);
+
+// Torso
+var torsoGeo2 = new THREE.SphereGeometry(4, 32, 32);
+var torsoMesh2 = new THREE.Mesh(torsoGeo2, nieveMat2);
+torsoMesh2.position.set(60, 14, 0);
+torsoMesh2.castShadow = true;
+//scene.add(torsoMesh2);
+
+// Cabeza
+var cabezaGeo2 = new THREE.SphereGeometry(2.5, 32, 32);
+var cabezaMesh2 = new THREE.Mesh(cabezaGeo2, nieveMat2);
+cabezaMesh2.position.set(60, 20, 0);
+cabezaMesh2.castShadow = true;
+//scene.add(cabezaMesh2);
+
+// Sombrero
+var baseSombreroGeo2 = new THREE.CylinderGeometry(3, 3, 0.8, 16);
+var alaSombreroMat2 = new THREE.MeshLambertMaterial({ color: 0x000000 });
+var baseSombreroMesh2 = new THREE.Mesh(baseSombreroGeo2, alaSombreroMat2);
+baseSombreroMesh2.position.set(60, 22, 0);
+//scene.add(baseSombreroMesh2);
+
+var copaSombreroGeo2 = new THREE.CylinderGeometry(1.8, 1.8, 3, 16);
+var copaSombreroMesh2 = new THREE.Mesh(copaSombreroGeo2, alaSombreroMat2);
+copaSombreroMesh2.position.set(60, 23.9, 0);
+//scene.add(copaSombreroMesh2);
+
+// Nariz (cono)
+var narizGeo2 = new THREE.ConeGeometry(0.5, 2, 16);
+var narizMat2 = new THREE.MeshLambertMaterial({ color: 0xFFA500 });
+var narizMesh2 = new THREE.Mesh(narizGeo2, narizMat2);
+narizMesh2.rotation.x = 3.14 / 2;
+narizMesh2.position.set(60, 20, 2.5);
+//scene.add(narizMesh2);
+
+// Grupo del muñeco completo
+var muneco2 = new THREE.Group();
+muneco2.add(cuerpoMesh2, torsoMesh2, cabezaMesh2, baseSombreroMesh2, copaSombreroMesh2, narizMesh2);
+muneco2.position.set(-5, 0, -5);
+muneco2.scale.set(.5, .5, .5 );
+scene.add(muneco2);
+ 
+  //regalo
+ var regalo = new Obj03({x:0, y:2, z:-30});
+   scene.add(regalo);
+   regalo.scale.set(2,2,2);
+  regalo.rotation.set(0,0,0);
+
+//cerca de bastones 
+  //baston
+var baston = new ObjBaston({x:90, y:0, z:0});
+   //scene.add(baston);
+   baston.scale.set(1,1,1);
+  baston.rotation.set(0,0,0);
+ 
+  //baston
+var baston1 = new ObjBaston({x:90, y:0, z:20});
+   //scene.add(baston1);
+   baston1.scale.set(1,1,1);
+  baston1.rotation.set(0,0,0);
+
+    //baston
+var baston2 = new ObjBaston({x:90, y:0, z:40});
+   //scene.add(baston2);
+   baston2.scale.set(1,1,1);
+  baston2.rotation.set(0,0,0);
+  
+    //baston
+var baston3 = new ObjBaston({x:90, y:0, z:60});
+   //scene.add(baston3);
+   baston3.scale.set(1,1,1);
+  baston3.rotation.set(0,0,0);
+  
+  //baston
+var baston4 = new ObjBaston({x:90, y:0, z:80});
+   //scene.add(baston4);
+   baston4.scale.set(1,1,1);
+  baston4.rotation.set(0,0,0);
+ 
+//baston
+var baston5 = new ObjBaston({x:90, y:0, z:-80});
+   //scene.add(baston5);
+   baston5.scale.set(1,1,1);
+  baston5.rotation.set(0,0,0);
+ 
+//baston
+var baston6 = new ObjBaston({x:90, y:0, z:-60});
+   //scene.add(baston6);
+   baston6.scale.set(1,1,1);
+  baston6.rotation.set(0,0,0);
+ 
+  //baston
+var baston7 = new ObjBaston({x:90, y:0, z:-40});
+   //scene.add(baston7);
+   baston7.scale.set(1,1,1);
+  baston7.rotation.set(0,0,0);
+  
+  //baston
+var baston8 = new ObjBaston({x:90, y:0, z:-20});
+   //scene.add(baston8);
+   baston8.scale.set(1,1,1);
+  baston8.rotation.set(0,0,0);
+  
+  // Grupo de bastones
+var bastones = new THREE.Group();
+bastones.add(baston,baston1,baston2,baston3,baston4,baston5,baston6,baston7,baston8);
+bastones.position.set(0, 0, 0);
+bastones.scale.set(1, 1, 1 );
+scene.add(bastones);
+//Bastones2
+  //baston
+var baston1 = new ObjBaston({x:90, y:0, z:20});
+   //scene.add(baston1);
+   baston1.scale.set(1,1,1);
+  baston1.rotation.set(0,0,0);
+
+    //baston
+var baston2 = new ObjBaston({x:90, y:0, z:40});
+   //scene.add(baston2);
+   baston2.scale.set(1,1,1);
+  baston2.rotation.set(0,0,0);
+  
+    //baston
+var baston3 = new ObjBaston({x:90, y:0, z:60});
+   //scene.add(baston3);
+   baston3.scale.set(1,1,1);
+  baston3.rotation.set(0,0,0);
+ 
+  //baston
+var baston4 = new ObjBaston({x:90, y:0, z:80});
+   //scene.add(baston4);
+   baston4.scale.set(1,1,1);
+  baston4.rotation.set(0,0,0);
+ 
+//baston
+var baston5 = new ObjBaston({x:90, y:0, z:-80});
+   //scene.add(baston5);
+   baston5.scale.set(1,1,1);
+  baston5.rotation.set(0,0,0);
+  
+//baston
+var baston6 = new ObjBaston({x:90, y:0, z:-60});
+   //scene.add(baston6);
+   baston6.scale.set(1,1,1);
+  baston6.rotation.set(0,0,0);
+ 
+  //baston
+var baston7 = new ObjBaston({x:90, y:0, z:-40});
+   //scene.add(baston7);
+   baston7.scale.set(1,1,1);
+  baston7.rotation.set(0,0,0);
+  
+  //baston
+var baston8 = new ObjBaston({x:90, y:0, z:-20});
+   //scene.add(baston8);
+   baston8.scale.set(1,1,1);
+  baston8.rotation.set(0,0,0);
+ 
+// Grupo de bastones2
+var bastones2 = new THREE.Group();
+bastones2.add(baston,baston1,baston2,baston3,baston4,baston5,baston6,baston7,baston8);
+bastones2.position.set(1, 1, 1);
+bastones2.scale.set(0, 0, 0);
+scene.add(bastones2);
+
+var bastones2_copy1 = bastones2.clone();
+bastones2_copy1.position.set(-10, 1, -10);
+scene.add(bastones2_copy1);
+bastones2_copy1.rotation.y = 3.14;
+bastones2_copy1.scale.set(0.8, 0.8, 0.8);
+
+var bastones2_copy2 = bastones2.clone();
+bastones2_copy2.position.set(-2, 1, -13);
+scene.add(bastones2_copy2);
+bastones2_copy2.rotation.y = 1.57;
+bastones2_copy2.scale.set(0.8, 0.8, 0.8);
+
+var bastones2_copy3 = bastones2.clone();
+bastones2_copy3.position.set(2, 1, 13);
+scene.add(bastones2_copy3);
+bastones2_copy3.rotation.y = -1.57;
+bastones2_copy3.scale.set(0.8, 0.8, 0.8);
+
+  
+ //Edificio
+var edificio1 = new ObjEdificio({x:0, y:0, z:-60});
+   scene.add(edificio1);
+   edificio1.scale.set(1,0.5,0.5);
+  edificio1.rotation.set(0,0,0);
+ agregarEventos(
+    edificio1,
+    {
+        x: edificio1.position.x ,
+        y: edificio1.position.y +25,
+        z: edificio1.position.z +20 
+    }
+);
+ 
+ //casa4
+var casap1 = new ObjCasa({x:-60, y:0, z:0});
+   scene.add(casap1);
+   casap1.scale.set(2,2,2);
+  casap1.rotation.set(0,1.55,0);
+   agregarEventos(
+    casap1,
+    {
+        x: casap1.position.x ,
+        y: casap1.position.y +15,
+        z: casap1.position.z  -20
+    }
+);
+//Edificio
+var edificio2 = new ObjEdificio({x:60, y:0, z:0});
+   scene.add(edificio2);
+   edificio2.scale.set(1,1,0.5);
+  edificio2.rotation.set(0,-1.55,0);
+  agregarEventos(
+    edificio2,
+    {
+        x: edificio2.position.x -20,
+        y: edificio2.position.y +35,
+        z: edificio2.position.z  
+    }
+);
+
+//casa6
+var casa2 = new Obj011({x:0, y:0, z:100});
+   scene.add(casa2);
+   casa2.scale.set(0.5,0.5,0.3);
+  casa2.rotation.set(0,3.15,0);
+  
+  
+//casa8
+var casap2 = new ObjCasa({x:-60, y:0, z:60});
+   scene.add(casap2);
+   casap2.scale.set(2,2,2);
+  casap2.rotation.set(0,3.15,0);
+  agregarEventos(
+    casap2,
+    {
+        x: casap2.position.x +20 ,
+        y: casap2.position.y +15,
+        z: casap2.position.z  
+    }
+);
+ //Trineo1
+ var trineo = new ObjTrineoConRegalos({x:0, y:2, z:26});
+   scene.add(trineo);
+   trineo.scale.set(0.5,0.5,0.5);
+  trineo.rotation.set(0,-0.,0);
+  
+//galleta gigante
+ var galleta = new ObjGalleta({x:-25, y:5, z:0});
+   scene.add(galleta);
+   galleta.scale.set(0.5,0.5,0.5);
+  galleta.rotation.set(0,-1.57,0);
+
+
+
+
+//parte 2============
+  //puente1
+ var puente1 = new ObjPuente({x:170, y:0, z:-50});
+   scene.add(puente1);
+   puente1.scale.set(0.5,0.5,0.5);
+  puente1.rotation.set(0,0,0);
+  agregarEventos(
+    puente1,
+    {
+        x: puente1.position.x ,
+        y: puente1.position.y +15,
+        z: puente1.position.z 
+    }
+);
+  //valla
+var valla = new Obj08({x:305, y:0, z:-10});
+   scene.add(valla);
+   valla.scale.set(1,1,1);
+  valla.rotation.set(0,0,0);
+ 
+  agregarEventos(
+    valla,
+    {
+        x: valla.position.x ,
+        y: valla.position.y + 10,
+        z: valla.position.z -10
+    }
+);
+    // base2 
+    var geometry11= new THREE.BoxGeometry(200,1,200);
+    var texture = new THREE.TextureLoader().load("./assets/text3.jpg");
+    var material11= new THREE.MeshLambertMaterial({ map:texture });
+    var mesh11= new THREE.Mesh(geometry11,material11);
+    scene.add(mesh11);
+    mesh11.position.set(350,0,-100);
+    geometry11.receiveShadow = true;
+  //Trineo
+ var trineo = new ObjTrineoConRegalos({x:350, y:2, z:-100});
+   scene.add(trineo);
+   trineo.scale.set(1,1,1);
+  trineo.rotation.set(0,-0.5,0);
+  trineo.castShadow = true;
+  //REGALOS======
+ var regalos = new Obj10({x:350, y:6, z:-120});
+   scene.add(regalos);
+   regalos.scale.set(0.5,0.5,0.5);
+  regalos.rotation.set(0,0,0);
+ 
+  //casa12 parte2
+var casa = new ObjCasa({x:305, y:0, z:-150});
+   scene.add(casa);
+   casa.scale.set(2,2);
+  casa.rotation.set(0,0,0);
+    
+    //casa13 parte2
+var casa2 = new Obj011({x:419, y:0, z:-200});
+   scene.add(casa2);
+   casa2.scale.set(0.5,0.5,0.3);
+  casa2.rotation.set(0,0,0);
+    
+    //casa14 parte2
+var casa = new ObjCasa({x:415, y:0, z:-30});
+   scene.add(casa);
+   casa.scale.set(2,2,2);
+  casa.rotation.set(0,-1.57,0);
+    
+    //Edif14 parte2
+var edificio = new ObjEdificio({x:290, y:0, z:-75});
+   scene.add(edificio);
+   edificio.scale.set(1,1,1);
+  edificio.rotation.set(0,1.57,0);
+   agregarEventos(
+    edificio,
+    {
+        x: edificio.position.x +20,
+        y: edificio.position.y + 20,
+        z: edificio.position.z 
+    }
+);
+//arbol4 parte 2
+ var arbolDerecho = new ObjArbol({x:350, y:1, z:-30});
+scene.add(arbolDerecho);
+   arbolDerecho.scale.set(1,1,1);
+  arbolDerecho.rotation.set(0,0,0);
+  // EVENTOS DEL ÁRBOL DERECHO
+agregarEventos(
+    arbolDerecho,
+    {
+        x: arbolDerecho.position.x,
+        y: arbolDerecho.position.y + 10,
+        z: arbolDerecho.position.z - 15
+    }
+);
+  //arbol5 parte 2
+ var arbolAtras = new ObjArbol({x:350, y:1, z:-170});
+scene.add(arbolAtras);
+   arbolAtras.scale.set(1,1,1);
+  arbolAtras.rotation.set(0,0,0);
+agregarEventos(
+    arbolAtras,
+    {
+        x: arbolAtras.position.x,
+        y: arbolAtras.position.y + 10,
+        z: arbolAtras.position.z + 15
+    }
+);
+  //oso
+ var oso = new ObjOso({x:415, y:1, z:-90});
+   scene.add(oso);
+   oso.scale.set(0.5,0.5,0.5);
+  oso.rotation.set(0,-1.75,0);
+// Iniciar cámara mirando al oso
+camera.position.set(
+    oso.position.x -10,
+    oso.position.y + 10,
+    oso.position.z + 16
+);
+
+camera.lookAt(oso.position);
+agregarEventos(
+   oso,
+    {
+        x: oso.position.x -10,
+        y: oso.position.y + 10,
+        z: oso.position.z + 16
+    }
+);
+// --------- EVENTOS ---------
+function agregarEventos(objeto, destino) {
+
+    objeto.addEventListener('mouseover', (event) => {
+        document.body.style.cursor = 'pointer';
+        event.target.scale.set(0.7, 0.7, 0.7);
+    });
+
+    objeto.addEventListener('mouseout', (event) => {
+        document.body.style.cursor = 'default';
+        event.target.scale.set(0.5, 0.5, 0.5);
+    });
+
+    objeto.addEventListener('click', (event) => {
+
+
+        var coords = {
+            x: camera.position.x,
+            y: camera.position.y,
+            z: camera.position.z
+        };
+
+        new TWEEN.Tween(coords)
+            .to({
+                x: destino.x,
+                y: destino.y,
+                z: destino.z
+            }, 1000)
+            .onUpdate(() => {
+                camera.position.set(coords.x, coords.y, coords.z);
+                camera.lookAt(objeto.position);
+            })
+            
+            .start();
+    });
+
+    interactionManager.add(objeto);
+}
+
+  //Parte3 ==================
+  //VENITOOOO
+  var veni = new Obj12({x:-392, y:1, z:80});
+   scene.add(veni);
+   veni.scale.set(0.7,0.5,0.5);
+  veni.rotation.set(0,0,0);
+ 
+  //SANTA
+var santo = new Obj06({x:-392, y:1, z:90});
+   scene.add(santo);
+   santo.scale.set(0.5,0.5,0.5);
+  santo.rotation.set(0,0,0);
+  
+//REGALOS======
+ var regalos = new Obj10({x:-392, y:7, z:30});
+   scene.add(regalos);
+   regalos.scale.set(1,1,1);
+  regalos.rotation.set(0,0,0);
+  
+  //puente2
+ var puente2 = new ObjPuente({x:-170, y:0, z:50});
+   scene.add(puente2);
+   puente2.scale.set(0.5,0.5,0.5);
+  puente2.rotation.set(0,0,0);
+  agregarEventos(
+    puente2,
+    {
+        x: puente2.position.x,
+        y: puente2.position.y +15 ,
+        z: puente2.position.z 
+    }
+);
+  
+ //oso
+ var oso = new ObjOso({x:-415, y:1, z:50});
+   scene.add(oso);
+   oso.scale.set(0.5,0.5,0.5);
+  oso.rotation.set(0,1.75,0);
+    // base3
+    var geometry12= new THREE.BoxGeometry(200,1,200);
+    var texture = new THREE.TextureLoader().load("./assets/text4.jpg");
+    var material12= new THREE.MeshLambertMaterial({ map:texture });
+    var mesh12= new THREE.Mesh(geometry12,material12);
+    scene.add(mesh12);
+    mesh12.position.set(-350,0,50);
+   geometry12.receiveShadow = true;
+//galleta gigante
+ var galletaG = new ObjGalleta({x:-350, y:20, z:0});
+   scene.add(galletaG);
+   galletaG.scale.set(1,1,1);
+  galletaG.rotation.set(0,0,0);
+  agregarEventos(
+    galletaG,
+    {
+        x: galletaG.position.x,
+        y: galletaG.position.y +35 ,
+        z: galletaG.position.z +10 
+    }
+);
+  //casa9 parte 3
+var casa1p3 = new ObjCasa({x:-360, y:0, z:100});
+   scene.add(casa1p3);
+   casa1p3.scale.set(2,2,2);
+  casa1p3.rotation.set(0,3.15,0);
+  agregarEventos(
+    casa1p3,
+    {
+        x: casa1p3.position.x,
+        y: casa1p3.position.y +15 ,
+        z: casa1p3.position.z +10 
+    }
+);
+    //casa10 parte3
+var casa2 = new Obj011({x:-390, y:0, z:-90});
+   scene.add(casa2);
+   casa2.scale.set(0.5,0.5,0.5);
+  casa2.rotation.set(0,0,0);
+    
+//casa11 parte3
+var casa2p3 = new ObjCasa({x:-305, y:0, z:-2});
+   scene.add(casa2p3);
+   casa2p3.scale.set(2,2,2);
+  casa2p3.rotation.set(0,0,0);
+   agregarEventos(
+    casa2p3,
+    {
+        x: casa2p3.position.x,
+        y: casa2p3.position.y +15 ,
+        z: casa2p3.position.z -10 
+    }
+);
+//arbol2 parte 3
+ var arbol1p3 = new ObjArbol({x:-305, y:1, z:100});
+   scene.add(arbol1p3);
+   arbol1p3.scale.set(1,1,1);
+  arbol1p3.rotation.set(0,0,0);
+   agregarEventos(
+    arbol1p3,
+    {
+        x: arbol1p3.position.x,
+        y: arbol1p3.position.y +35 ,
+        z: arbol1p3.position.z -20 
+    }
+);
+
+  //arbol3 parte 3
+ var arbol2p3 = new ObjArbol({x:-405, y:1, z:100});
+   scene.add(arbol2p3);
+   arbol2p3.scale.set(1,1,1);
+  arbol2p3.rotation.set(0,0,0);
+agregarEventos(
+    arbol2p3,
+    {
+        x: arbol2p3.position.x,
+        y: arbol2p3.position.y +35 ,
+        z: arbol2p3.position.z -20 
+    }
+);
+// Crosshair 3D estilo referencia
+var geometryx = new THREE.BoxGeometry(.0075, .05, .075);
+var materialx = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide });
+var meshx = new THREE.Mesh(geometryx, materialx);
+meshx.position.set(0, 0, -1);
+
+var geometryx2 = new THREE.BoxGeometry(.05, .0075, .075);
+var meshx2 = new THREE.Mesh(geometryx2, materialx);
+meshx2.position.set(0, 0, -1);
+
+camera.add(meshx, meshx2);
+scene.add(camera);
+
+
+//🎰🎰Rendering y animación
+    requestAnimationFrame(render);
+function render() {
+    TWEEN.update();
+    interactionManager.update();
+    renderer.render(scene, camera);
+    requestAnimationFrame(render);
+}
+ 
+       
+</script>
+</body>
+</html>
+ 

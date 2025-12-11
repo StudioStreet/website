@@ -1,0 +1,203 @@
+<!DOCTYPE html>  
+<html lang="en">
+<head>
+    <title>Árbol con muchas esferas</title>
+</head>
+<body>
+
+<canvas id="myCanvas">
+    <script src="./font/03.js"></script>
+</canvas>
+
+<script type="importmap">
+{
+    "imports": {
+        "three": "./js/three.module.js",
+        "three/OrbitControls": "./js/OrbitControls.js"
+    }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/OrbitControls';
+import Obj02 from './objetos/esphera.js';
+
+
+// Renderer
+var renderer = new THREE.WebGLRenderer({
+    canvas: document.getElementById('myCanvas'), antialias: true
+});
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0xC7C69B);
+
+// Escena
+var scene = new THREE.Scene();
+
+// Cámara
+var camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 2000);
+scene.add(camera);
+camera.position.set(200, 300, 500);
+
+// Resize
+const sizes = { width: window.innerWidth, height: window.innerHeight };
+window.addEventListener('resize', () => {
+    sizes.width = window.innerWidth;
+    sizes.height = window.innerHeight;
+    camera.aspect = sizes.width / sizes.height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(sizes.width, sizes.height);
+});
+
+// Luz
+var light1 = new THREE.AmbientLight(0xFFFFFF, 1);
+scene.add(light1);
+
+// Fondo
+var loader = new THREE.TextureLoader();
+var bgTexture = loader.load('./assets/text1.jpg');
+scene.background = bgTexture;
+
+// Piso
+var geometry10 = new THREE.BoxGeometry(200,1,200);
+var texture = new THREE.TextureLoader().load("./assets/tex2.jpg");
+var material10 = new THREE.MeshLambertMaterial({ map:texture });
+var mesh10 = new THREE.Mesh(geometry10,material10);
+mesh10.position.set(0,0,0);
+scene.add(mesh10);
+
+// OrbitControls
+var controls = new OrbitControls(camera, renderer.domElement);
+
+
+// 🌲🌲🌲 ÁRBOL DE NAVIDAD COMPLETO
+var troncoGeo = new THREE.CylinderGeometry(5, 5, 20, 16);
+var troncoMat = new THREE.MeshLambertMaterial({ color: 0x8B4513 });
+var troncoMesh = new THREE.Mesh(troncoGeo, troncoMat);
+troncoMesh.position.set(0, 10, 0);
+
+var copaMat = new THREE.MeshLambertMaterial({ color: 0x006400 });
+
+// Copa 1
+var copa1Geo = new THREE.ConeGeometry(25, 30, 32);
+var copa1Mesh = new THREE.Mesh(copa1Geo, copaMat);
+copa1Mesh.position.set(0, 30, 0);
+
+// Copa 2
+var copa2Geo = new THREE.ConeGeometry(20, 28, 32);
+var copa2Mesh = new THREE.Mesh(copa2Geo, copaMat);
+copa2Mesh.position.set(0, 45, 0);
+
+// Copa 3
+var copa3Geo = new THREE.ConeGeometry(14, 26, 32);
+var copa3Mesh = new THREE.Mesh(copa3Geo, copaMat);
+copa3Mesh.position.set(0, 60, 0);
+
+// Estrella
+var estrellaGeo = new THREE.OctahedronGeometry(4);
+var estrellaMat = new THREE.MeshLambertMaterial({ color: 0xFFD700 });
+var estrellaMesh = new THREE.Mesh(estrellaGeo, estrellaMat);
+estrellaMesh.position.set(0, 74, 0);
+
+// Grupo
+var arbol = new THREE.Group();
+arbol.add(troncoMesh, copa1Mesh, copa2Mesh, copa3Mesh, estrellaMesh);
+arbol.position.set(0,0,0);
+scene.add(arbol);
+
+
+// 🎄🎄🎄 MUCHAS ESFERAS — TODAS LAS COPAS
+
+// ESFERAS EN COPA 1
+var s1 = new Obj02({x:10, y:29, z:13});
+var s2 = new Obj02({x:-10, y:29, z:13});
+var s3 = new Obj02({x:10, y:29, z:-13});
+var s4 = new Obj02({x:-10, y:29, z:-13});
+scene.add(s1,s2,s3,s4);
+
+// ESFERAS EN COPA 2
+var s5 = new Obj02({x:8, y:45, z:8});
+var s6 = new Obj02({x:-8, y:45, z:8});
+var s7 = new Obj02({x:8, y:45, z:-8});
+var s8 = new Obj02({x:-8, y:45, z:-8});
+scene.add(s5,s6,s7,s8);
+
+// ESFERAS EN COPA 3
+var s9  = new Obj02({x:6, y:55, z:6});
+var s10 = new Obj02({x:-6, y:55, z:6});
+var s11 = new Obj02({x:6, y:55, z:-6});
+var s12 = new Obj02({x:-6, y:55, z:-6});
+scene.add(s9,s10,s11,s12);
+
+// 🎇 SERIE DE LUCES NAVIDEÑAS — ANILLO EN CADA COPA
+
+// Materiales para luces (sin materiales complejos)
+var luzRoja    = new THREE.MeshLambertMaterial({ color: 0xff0000 });
+var luzVerde   = new THREE.MeshLambertMaterial({ color: 0x00ff00 });
+var luzAzul    = new THREE.MeshLambertMaterial({ color: 0x0000ff });
+var luzAmarilla = new THREE.MeshLambertMaterial({ color: 0xffff00 });
+
+// Tamaño de la luz
+var luzGeo = new THREE.SphereGeometry(1.2, 16, 16);
+
+// ⭐ COPA 1 — Anillo de luces
+var luz1 = new THREE.Mesh(luzGeo, luzRoja);
+luz1.position.set(15, 28, 0);
+
+var luz2 = new THREE.Mesh(luzGeo, luzVerde);
+luz2.position.set(-15, 28, 0);
+
+var luz3 = new THREE.Mesh(luzGeo, luzAzul);
+luz3.position.set(0, 28, 15);
+
+var luz4 = new THREE.Mesh(luzGeo, luzAmarilla);
+luz4.position.set(0, 28, -15);
+
+scene.add(luz1, luz2, luz3, luz4);
+
+
+// ⭐ COPA 2 — Anillo de luces
+var luz5 = new THREE.Mesh(luzGeo, luzRoja);
+luz5.position.set(12, 43, 0);
+
+var luz6 = new THREE.Mesh(luzGeo, luzVerde);
+luz6.position.set(-12, 43, 0);
+
+var luz7 = new THREE.Mesh(luzGeo, luzAzul);
+luz7.position.set(0, 43, 12);
+
+var luz8 = new THREE.Mesh(luzGeo, luzAmarilla);
+luz8.position.set(0, 43, -12);
+
+scene.add(luz5, luz6, luz7, luz8);
+
+
+// ⭐ COPA 3 — Anillo de luces
+var luz9  = new THREE.Mesh(luzGeo, luzRoja);
+luz9.position.set(9, 58, 0);
+
+var luz10 = new THREE.Mesh(luzGeo, luzVerde);
+luz10.position.set(-9, 58, 0);
+
+var luz11 = new THREE.Mesh(luzGeo, luzAzul);
+luz11.position.set(0, 58, 9);
+
+var luz12 = new THREE.Mesh(luzGeo, luzAmarilla);
+luz12.position.set(0, 58, -9);
+
+scene.add(luz9, luz10, luz11, luz12);
+
+
+// Render loop
+requestAnimationFrame(render);
+function render(){
+    controls.update();
+    renderer.render(scene, camera);
+    requestAnimationFrame(render);
+}
+
+</script>
+
+</body>
+</html>

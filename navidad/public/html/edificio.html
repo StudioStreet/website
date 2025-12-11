@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Edificio de departamentos básico</title>
+  <style>
+    body { margin: 0; overflow: hidden; }
+    canvas { display: block; }
+  </style>
+</head>
+
+<body>
+<canvas id="myCanvas"></canvas>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./js/three.module.js",
+    "three/OrbitControls": "./js/OrbitControls.js"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/OrbitControls';
+
+// ===============================
+// ESCENA, CÁMARA, RENDERER
+// ===============================
+var scene = new THREE.Scene();
+scene.background = new THREE.Color(0xC7C69B);
+
+var camera = new THREE.PerspectiveCamera(
+  70,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  2000
+);
+camera.position.set(120, 100, 150);
+scene.add(camera);
+
+var renderer = new THREE.WebGLRenderer({
+  canvas: document.getElementById('myCanvas'),
+  antialias: true
+});
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(window.devicePixelRatio);
+
+// ===============================
+// CONTROLES
+// ===============================
+var controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+// ===============================
+// LUZ (solo una, básica)
+// ===============================
+var luz = new THREE.PointLight(0xffffff, 1, 500);
+luz.position.set(100, 150, 100);
+scene.add(luz);
+
+// ===============================
+// EDIFICIO DEPARTAMENTOS
+// ===============================
+
+// MATERIAL FACHADA
+var matEdificio = new THREE.MeshLambertMaterial({ color: 0xD8CFC4 });
+
+// CUERPO PRINCIPAL
+var geoEdificio = new THREE.BoxGeometry(60, 80, 40);
+var edificio = new THREE.Mesh(geoEdificio, matEdificio);
+edificio.position.set(0, 40, 0);
+scene.add(edificio);
+
+// ===============================
+// MARCOS DE PISOS
+// ===============================
+var matMarco = new THREE.MeshLambertMaterial({ color: 0xC2B8AA });
+
+var marco1 = new THREE.Mesh(new THREE.BoxGeometry(62, 1, 42), matMarco);
+marco1.position.set(0, 10, 0);
+scene.add(marco1);
+
+var marco2 = new THREE.Mesh(new THREE.BoxGeometry(62, 1, 42), matMarco);
+marco2.position.set(0, 25, 0);
+scene.add(marco2);
+
+var marco3 = new THREE.Mesh(new THREE.BoxGeometry(62, 1, 42), matMarco);
+marco3.position.set(0, 40, 0);
+scene.add(marco3);
+
+var marco4 = new THREE.Mesh(new THREE.BoxGeometry(62, 1, 42), matMarco);
+marco4.position.set(0, 55, 0);
+scene.add(marco4);
+
+var marco5 = new THREE.Mesh(new THREE.BoxGeometry(62, 1, 42), matMarco);
+marco5.position.set(0, 70, 0);
+scene.add(marco5);
+
+// ===============================
+// VENTANAS
+// ===============================
+var matVentanaOn  = new THREE.MeshLambertMaterial({ color: 0xFFF1A8 });
+var matVentanaOff = new THREE.MeshLambertMaterial({ color: 0x111111 });
+
+var geoVentana = new THREE.BoxGeometry(8, 8, 1);
+
+// fila 1
+var v1 = new THREE.Mesh(geoVentana, matVentanaOn);
+v1.position.set(-18, 15, 21); scene.add(v1);
+
+var v2 = new THREE.Mesh(geoVentana, matVentanaOff);
+v2.position.set(0, 15, 21); scene.add(v2);
+
+var v3 = new THREE.Mesh(geoVentana, matVentanaOn);
+v3.position.set(18, 15, 21); scene.add(v3);
+
+// fila 2
+var v4 = new THREE.Mesh(geoVentana, matVentanaOff);
+v4.position.set(-18, 30, 21); scene.add(v4);
+
+var v5 = new THREE.Mesh(geoVentana, matVentanaOn);
+v5.position.set(0, 30, 21); scene.add(v5);
+
+var v6 = new THREE.Mesh(geoVentana, matVentanaOff);
+v6.position.set(18, 30, 21); scene.add(v6);
+
+// fila 3
+var v7 = new THREE.Mesh(geoVentana, matVentanaOn);
+v7.position.set(-18, 45, 21); scene.add(v7);
+
+var v8 = new THREE.Mesh(geoVentana, matVentanaOff);
+v8.position.set(0, 45, 21); scene.add(v8);
+
+var v9 = new THREE.Mesh(geoVentana, matVentanaOn);
+v9.position.set(18, 45, 21); scene.add(v9);
+
+// fila 4
+var v10 = new THREE.Mesh(geoVentana, matVentanaOff);
+v10.position.set(-18, 60, 21); scene.add(v10);
+
+var v11 = new THREE.Mesh(geoVentana, matVentanaOn);
+v11.position.set(0, 60, 21); scene.add(v11);
+
+var v12 = new THREE.Mesh(geoVentana, matVentanaOff);
+v12.position.set(18, 60, 21); scene.add(v12);
+
+// ===============================
+// PUERTA
+// ===============================
+var geoPuerta = new THREE.BoxGeometry(12, 18, 2);
+var matPuerta = new THREE.MeshLambertMaterial({ color: 0x5A3825 });
+var puerta = new THREE.Mesh(geoPuerta, matPuerta);
+puerta.position.set(0, 9, 21.5);
+scene.add(puerta);
+
+// ===============================
+// TECHO
+// ===============================
+var geoTecho = new THREE.BoxGeometry(64, 3, 44);
+var matTecho = new THREE.MeshLambertMaterial({ color: 0x444444 });
+var techo = new THREE.Mesh(geoTecho, matTecho);
+techo.position.set(0, 81.5, 0);
+scene.add(techo);
+
+// ===============================
+// ANIMACIÓN
+// ===============================
+function animate() {
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+animate();
+
+</script>
+</body>
+</html>
